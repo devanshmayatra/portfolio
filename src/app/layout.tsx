@@ -1,30 +1,52 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { ReactNode } from "react";
+import { DM_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
-const geistMono = Geist_Mono({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-geist-mono",
+  weight: ["400", "500", "600"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-mono",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Devansh Mayatra — ML Engineer",
+  title: {
+    default: "Devansh Mayatra | Machine Learning & Software Engineering",
+    template: "%s | Devansh Mayatra",
+  },
   description:
-    "Devansh Mayatra is an M.S. Applied Machine Learning student at the University of Maryland, building machine learning systems, deep learning models, and computer vision projects.",
+    "Applied Machine Learning graduate student at the University of Maryland. Explore Devansh Mayatra’s work in deep learning, computer vision, retrieval systems, and software engineering.",
+  authors: [{ name: "Devansh Mayatra" }],
   openGraph: {
-    title: "Devansh Mayatra — ML Engineer",
-    description: "Building ML systems from first principles to production.",
+    title: "Devansh Mayatra | Machine Learning & Software Engineering",
+    description:
+      "Explore the experiments, models, and software behind my work.",
+    siteName: "Devansh Mayatra",
+    locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Devansh Mayatra | Machine Learning & Software Engineering",
+    description:
+      "Deep learning, computer vision, retrieval systems, and software engineering.",
   },
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
+}: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${geist.variable} ${geistMono.variable}`}>
+      <body className={`${dmSans.variable} ${ibmPlexMono.variable}`}>
         {children}
       </body>
     </html>

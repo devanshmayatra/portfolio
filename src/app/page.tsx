@@ -1,502 +1,529 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUpRight,
-  Download,
-  Mail,
-  MapPin,
-  Menu,
-  X,
-} from "lucide-react";
-import { FaGithub, FaLinkedin } from "react-icons/fa6";
+import { useRef, useState, type ReactNode } from "react";
+import "./App.css";
 
-const LINKS = {
+const links = {
   github: "https://github.com/devanshmayatra",
   linkedin: "https://www.linkedin.com/in/devanshmayatra/",
-  email: "mailto:devanshm667@gmail.com",
-  resume: "/resume.pdf",
+  email: "mailto:devanshm@umd.edu",
 };
 
-const navigation = [
-  { label: "Work", href: "#work" },
-  { label: "Experience", href: "#experience" },
-  { label: "About", href: "#about" },
-  { label: "Contact", href: "#contact" },
+const projects = [
+  {
+    id: "vision",
+    category: "Computer vision",
+    name: "Deep Learning Lab / MiniNN",
+    description: "A modular neural-network library on PyTorch tensors and autograd, with custom layers, optimizers and reproducible training workflows.",
+    stack: ["PyTorch", "CIFAR-10", "Gradient checking"],
+    problem: "Understand neural-network behavior below framework abstractions and validate custom implementations.",
+    approach: "Implemented convolution, BatchNorm, dropout, residual/projection blocks, Adam/AdamW and restorable checkpoints. Reworked convolution from explicit loops to unfold + matrix multiplication and benchmarked against native PyTorch.",
+    takeaway: "A scratch-trained residual CNN reached 78.42% CIFAR-10 validation accuracy. Separately, an ImageNet-pretrained ResNet-18 reached 91.05% held-out test accuracy after fine-tuning. Checked 26 manually derived Makemore gradients against autograd: maximum absolute error 2.24 × 10⁻⁸.",
+    href: "https://github.com/devanshmayatra/neural-networks-zero-to-hero",
+    linkLabel: "Explore the experiments",
+  },
+  {
+    id: "retrieval",
+    category: "Retrieval systems",
+    name: "DocuMind AI",
+    description: "A deployed retrieval-augmented generation application with multi-format ingestion, hybrid search and source-attributed answers.",
+    stack: ["Qdrant", "Dense + BM42", "FlashRank", "Streamlit"],
+    problem: "Naive semantic search can miss relevant context across uploaded documents.",
+    approach: "Built PDF, DOCX, TXT and Markdown ingestion with dense + BM42 hybrid retrieval, FlashRank reranking, query reformulation and streamed generation.",
+    takeaway: "Answers remain traceable to retrieved evidence through source attribution. The retrieval pipeline is available as an interactive Streamlit application.",
+    href: "https://documind-v1.streamlit.app/",
+    linkLabel: "Try DocuMind",
+  },
+  {
+    id: "dispatch",
+    category: "Applied ML",
+    name: "SmartDispatch AI",
+    description: "An end-to-end price-prediction pipeline connecting feature engineering and LightGBM with API-based inference.",
+    stack: ["LightGBM", "K-Means", "FastAPI", "Docker"],
+    problem: "Capture time- and location-dependent demand patterns and expose reproducible predictions through an application interface.",
+    approach: "Engineered cyclic temporal features and spatial K-Means clusters, evaluated gradient-boosted prediction against a project baseline and iterated feature representations.",
+    takeaway: "Packaged inference behind FastAPI and Docker, separating training from serving so experiments can be reproduced and predictions exposed through a production-style API.",
+    href: "https://github.com/devanshmayatra/smartdispatch-ai-engine",
+    linkLabel: "Inspect the pipeline",
+  },
 ];
 
 const experience = [
   {
     company: "Robin Home AI",
-    role: "Full Stack Developer Intern",
-    time: "Aug 2025 — May 2026",
-    description:
-      "Helped ship the first mobile-app beta, working directly with the CEO and CTO on product and engineering decisions. Built Python data-processing and FastAPI-backed workflows.",
-    outcomes: ["Key workflows under 100 ms", "Product later reached 1M+ downloads"],
+    title: "Full Stack Developer Intern",
+    dates: "Aug 2025 – May 2026",
+    description: "Built core mobile and backend workflows for the first beta within a six-month development cycle, working directly with the CEO and CTO. Developed Python preprocessing for telemetry/sensor logs and asynchronous FastAPI services, keeping key backend workflows below 100 ms response time.",
+    detail: "Python · FastAPI · Redis · PostgreSQL · AWS EC2, RDS & S3 · Product analytics",
   },
   {
     company: "Kraft Nexus",
-    role: "Junior React JS Developer",
-    time: "Apr 2025 — Aug 2025",
-    description:
-      "Turned recurring frontend patterns into reusable application components and improved page performance across production interfaces.",
-    outcomes: ["30+ reusable components", "~15 engineering hours saved per week"],
+    title: "Junior React JS Developer",
+    dates: "Apr 2025 – Aug 2025",
+    description: "Consolidated frontend patterns into 30+ reusable React components shared across production applications, saving about 15 engineering hours per week. Improved Lighthouse scores by 15 points and built aviation interfaces for training status, flight-duty limits, calendars and operational charts.",
+    detail: "React · Reusable components · Performance optimization · Aviation workflows",
   },
   {
-    company: "JKB Education",
-    role: "Full-Stack Developer Intern",
-    time: "Nov 2023 — Mar 2025",
-    description:
-      "Replaced manual scoring and reporting workflows with full-stack tools used in day-to-day education operations.",
-    outcomes: ["80%+ less manual operational work", "~100–200 daily active users"],
+    company: "JKB Education and IT Services",
+    title: "Full-Stack Developer Intern",
+    dates: "Nov 2023 – Mar 2025",
+    description: "Built full-stack prediction and operations tools used by roughly 100–200 daily users. Automated reporting and administrative workflows, reducing manual operational effort by more than 80%, and maintained web/mobile features across a 16-month engagement.",
+    detail: "Full-stack development · Reporting automation · Backend services · Databases",
   },
 ];
 
-const skills = [
-  {
-    category: "Machine learning",
-    technologies: "PyTorch · scikit-learn · NumPy · pandas · LightGBM · XGBoost",
-  },
-  {
-    category: "Deep learning & CV",
-    technologies: "CNNs · backpropagation · normalization · optimization · evaluation",
-  },
-  {
-    category: "Systems",
-    technologies: "FastAPI · PostgreSQL · Redis · Docker · AWS (S3, EC2, RDS)",
-  },
-  {
-    category: "Languages & tools",
-    technologies: "Python · C++ · TypeScript · React · Next.js · Linux · Git",
-  },
-];
-
-function Reveal({
-  children,
-  className = "",
-  delay = 0,
-}: {
-  children: ReactNode;
-  className?: string;
-  delay?: number;
-}) {
-  const reduceMotion = useReducedMotion();
+function Arrow() {
   return (
-    <motion.div
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      aria-hidden="true"
+    >
+      <path d="M5 19 19 5M5 5h14v14" />
+    </svg>
+  );
+}
+
+function ExternalLink({ href, children, className = "" }: { href: string; children: ReactNode; className?: string }) {
+  return (
+    <a
+      href={href}
       className={className}
-      initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.55, delay, ease: [0.2, 0.75, 0.3, 1] }}
+      target="_blank"
+      rel="noreferrer"
     >
       {children}
-    </motion.div>
+      <Arrow />
+    </a>
   );
 }
 
-function SectionHeader({
-  index,
-  label,
-  title,
-  subtitle,
-}: {
-  index: string;
-  label: string;
-  title: string;
-  subtitle?: string;
-}) {
-  return (
-    <Reveal className="section-header">
-      <div className="section-index">
-        <span>{index}</span>
-        <span>{label}</span>
-      </div>
-      <h2>{title}</h2>
-      {subtitle && <p>{subtitle}</p>}
-    </Reveal>
-  );
-}
+function NetworkDemo() {
+  const [input, setInput] = useState(0.6);
+  const [intervention, setIntervention] = useState(0);
 
-/* Conceptual neural-network sketch; not a diagram of a specific trained model. */
-function NeuralFigure() {
-  const layers = [
-    [105, 175, 245],
-    [70, 122, 175, 228, 280],
-    [90, 147, 204, 261],
-    [140, 210],
+  // A small fixed network: each layer uses the previous layer's outputs.
+  const inputs = [input, 1 - input];
+  const hidden = [
+    Math.tanh(inputs[0] * 1.8 - inputs[1] * 0.8 + intervention),
+    Math.tanh(inputs[0] * -1.2 + inputs[1] * 1.6),
+    Math.tanh(inputs[0] * 0.6 + inputs[1] * 0.9 - 0.5),
   ];
-  const positions = [45, 150, 265, 375];
+  const logit = hidden[0] * 1.2 - hidden[1] * 0.9 + hidden[2] * 0.5;
+  const output = 1 / (1 + Math.exp(-logit));
+  const baselineHidden = Math.tanh(inputs[0] * 1.8 - inputs[1] * 0.8);
+  const baseline = 1 / (1 + Math.exp(-(baselineHidden * 1.2 - hidden[1] * 0.9 + hidden[2] * 0.5)));
+  const delta = output - baseline;
 
-  const edges = layers.slice(0, -1).flatMap((from, layerIndex) =>
-    from.flatMap((startY) =>
-      layers[layerIndex + 1].map((endY) => ({
-        x1: positions[layerIndex],
-        y1: startY,
-        x2: positions[layerIndex + 1],
-        y2: endY,
-      }))
-    )
-  );
+  const layers = [
+    inputs.map((value, i) => ({ x: 48, y: 95 + i * 110, value })),
+    hidden.map((value, i) => ({ x: 190, y: 55 + i * 95, value })),
+    [{ x: 332, y: 150, value: output }],
+  ];
 
   return (
-    <figure className="neural-figure">
-      <div className="figure-header">
-        <span className="live-indicator" />
-        <span>LEARNING SYSTEMS</span>
-        <span className="figure-number">FIG. 01</span>
+    <figure className="network-demo">
+      <div className="demo-heading">
+        <span>A small network, exposed</span>
+        <span className="mono">2 → 3 → 1</span>
       </div>
 
       <svg
-        viewBox="0 0 420 350"
+        className="network"
+        viewBox="0 0 380 300"
         role="img"
-        aria-label="Schematic illustration of a layered neural network"
-        className="network-svg"
+        aria-label="A fixed neural network with two inputs, three hidden neurons and one output"
       >
-        {edges.map((edge, index) => (
-          <line
-            key={index}
-            x1={edge.x1}
-            y1={edge.y1}
-            x2={edge.x2}
-            y2={edge.y2}
-            className="network-edge"
-          />
-        ))}
-        {edges.filter((_, i) => i % 8 === 0).map((edge, index) => (
-          <line
-            key={`flow-${index}`}
-            x1={edge.x1}
-            y1={edge.y1}
-            x2={edge.x2}
-            y2={edge.y2}
-            className="network-flow"
-            style={{ animationDelay: `${-index * 1.4}s` }}
-          />
-        ))}
-        {layers.flatMap((layer, i) =>
-          layer.map((y, j) => (
-            <g key={`${i}-${j}`}>
-              <circle cx={positions[i]} cy={y} r="9" className="network-node-outer" />
-              <circle
-                cx={positions[i]}
-                cy={y}
-                r="3.7"
-                className={i === 3 ? "network-node output" : "network-node"}
+        {layers.slice(0, -1).flatMap((layer, layerIndex) =>
+          layer.flatMap((node, nodeIndex) =>
+            layers[layerIndex + 1].map((next, nextIndex) => (
+              <line
+                key={`${layerIndex}-${nodeIndex}-${nextIndex}`}
+                x1={node.x}
+                y1={node.y}
+                x2={next.x}
+                y2={next.y}
+                stroke="currentColor"
+                strokeOpacity={0.12 + Math.abs(node.value) * 0.35}
               />
+            ))
+          )
+        )}
+
+        {layers.flatMap((layer, layerIndex) =>
+          layer.map((node, nodeIndex) => (
+            <g key={`${layerIndex}-${nodeIndex}`}>
+              <circle
+                cx={node.x}
+                cy={node.y}
+                r={11 + Math.abs(node.value) * 6}
+                className={
+                  layerIndex === 1 && nodeIndex === 0
+                    ? "neuron selected"
+                    : "neuron"
+                }
+              />
+              <text
+                x={node.x}
+                y={node.y + 36}
+                textAnchor="middle"
+                className="node-value"
+              >
+                {node.value.toFixed(2)}
+              </text>
             </g>
           ))
         )}
       </svg>
-      <figcaption className="figure-caption">
-        <span>INPUT</span>
-        <span>HIDDEN REPRESENTATIONS</span>
-        <span>OUTPUT</span>
+
+      <div className="demo-controls">
+        <label>
+          <span>
+            Input <output>{input.toFixed(2)}</output>
+          </span>
+          <input
+            type="range"
+            aria-label="Input"
+            min="0"
+            max="1"
+            step="0.01"
+            value={input}
+            onChange={(event) => setInput(Number(event.target.value))}
+          />
+        </label>
+
+        <label>
+          <span>
+            Highlighted neuron’s bias
+            <output>{intervention.toFixed(2)}</output>
+          </span>
+          <input
+            type="range"
+            aria-label="Highlighted neuron bias"
+            min="-2"
+            max="2"
+            step="0.05"
+            value={intervention}
+            onChange={(event) =>
+              setIntervention(Number(event.target.value))
+            }
+          />
+        </label>
+      </div>
+
+      <div className="demo-result">
+        <div><span>Output · sigmoid</span>
+        <strong>{output.toFixed(3)}</strong></div>
+        <div className="baseline"><span>Δ vs zero bias</span><output>{delta >= 0 ? "+" : ""}{delta.toFixed(3)}</output></div>
+        <button
+          type="button"
+          onClick={() => {
+            setInput(0.6);
+            setIntervention(0);
+          }}
+        >
+          Reset
+        </button>
+      </div>
+
+      <details className="network-method">
+        <summary>Inspect the computation</summary>
+        <p>Inputs: x and 1 − x. Hidden layer: tanh(Wx + b). Output: sigmoid(1.2h₁ − 0.9h₂ + 0.5h₃).</p>
+        <p className="mono">h₁ = tanh(1.8x − 0.8(1 − x) + b)</p>
+        <p>The bias slider changes only h₁. The delta compares the output with b = 0 at the same input.</p>
+      </details>
+      <figcaption>
+        Change an input or one neuron’s bias and follow the result.
+        This fixed-weight demonstration is illustrative, not a trained classifier.
       </figcaption>
-      <div className="figure-note">Understanding the model. Building the system.</div>
     </figure>
   );
 }
 
-function VisionDiagram() {
+function ProjectCard({ project, index }: { project: (typeof projects)[number]; index: number }) {
+  const [expanded, setExpanded] = useState(index === 0);
+  const detailId = `${project.id}-details`;
+
   return (
-    <div className="vision-diagram" aria-label="DeepVisionLab learning and implementation progression">
-      <div className="diagram-title">
-        <span>DEEPVISIONLAB / PROGRESSION</span>
-        <span>CIFAR-10</span>
+    <article className="project">
+      <div className="project-number mono">
+        {String(index + 1).padStart(2, "0")}
       </div>
-      <div className="diagram-steps">
-        <div className="diagram-step completed">
-          <span className="step-index">01</span>
-          <strong>MLP baseline</strong>
-          <small>First-principles layers</small>
-        </div>
-        <ArrowRight size={17} aria-hidden="true" />
-        <div className="diagram-step completed">
-          <span className="step-index">02</span>
-          <strong>Convolutional networks</strong>
-          <small>Feature learning</small>
-        </div>
-        <ArrowRight size={17} aria-hidden="true" />
-        <div className="diagram-step future">
-          <span className="step-index">03</span>
-          <strong>Residual architectures</strong>
-          <small>Next stage</small>
-        </div>
+
+      <div className="project-content">
+        <span className="project-category">{project.category}</span>
+        <h3>{project.name}</h3>
+        <p>{project.description}</p>
+
+        <ul className="tags" aria-label="Technologies">
+          {project.stack.map((technology) => (
+            <li key={technology}>{technology}</li>
+          ))}
+        </ul>
+
+        <button
+          className="detail-toggle"
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={detailId}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded ? "Close project notes" : "Read project notes"}
+          <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+        </button>
+
+        {(
+          <div className="project-details" id={detailId} hidden={!expanded}>
+            <dl>
+              <div>
+                <dt>Problem</dt>
+                <dd>{project.problem}</dd>
+              </div>
+              <div>
+                <dt>Approach</dt>
+                <dd>{project.approach}</dd>
+              </div>
+              <div>
+                <dt>Evidence</dt>
+                <dd>{project.takeaway}</dd>
+              </div>
+            </dl>
+          </div>
+        )}
+
+        {project.href && (
+          <ExternalLink href={project.href} className="project-link">
+            {project.linkLabel}
+          </ExternalLink>
+        )}
       </div>
-      <div className="diagram-footer">
-        <div>
-          <span>HELD-OUT TEST ACCURACY</span>
-          <strong>91.05%</strong>
-        </div>
-        <div>
-          <span>FOCUS</span>
-          <strong>Train · Evaluate · Iterate</strong>
-        </div>
-      </div>
-    </div>
+    </article>
   );
 }
 
-function SocialLinks({ footer = false }: { footer?: boolean }) {
-  return (
-    <div className={footer ? "social-links footer-socials" : "social-links"}>
-      <a href={LINKS.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-        <FaGithub size={19} />
-      </a>
-      <a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-        <FaLinkedin size={19} />
-      </a>
-      <a href={LINKS.email} aria-label="Email">
-        <Mail size={19} />
-      </a>
-    </div>
+export default function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [filter, setFilter] = useState("All");
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const categories = ["All", ...new Set(projects.map((p) => p.category))];
+  const visibleProjects = projects.filter(
+    (project) => filter === "All" || project.category === filter
   );
-}
-
-export default function Home() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const reduceMotion = useReducedMotion();
 
   return (
     <>
-      <a href="#main" className="skip-link">Skip to content</a>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+
       <header className="site-header">
-        <div className="header-content container">
-          <a href="#top" className="logo" aria-label="Devansh Mayatra, back to top">
-            <span className="logo-symbol">D<span>.</span></span>
-            <span>DEVANSH MAYATRA</span>
+        <div className="container header-inner">
+          <a className="wordmark" href="#top" aria-label="Back to top">
+            Devansh Mayatra<span aria-hidden="true">.</span>
           </a>
 
-          <nav className="desktop-nav" aria-label="Primary navigation">
-            {navigation.map((item) => (
-              <a key={item.href} href={item.href}>{item.label}</a>
-            ))}
-          </nav>
+          <button
+            className="menu-toggle"
+            ref={menuButton}
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="navigation"
+            onClick={() => setMenuOpen((value) => !value)}
+          >
+            {menuOpen ? "Close" : "Menu"}
+          </button>
 
-          <div className="header-right">
-            <a className="header-resume" href={LINKS.resume} target="_blank" rel="noopener noreferrer">
-              Resume <ArrowUpRight size={15} />
-            </a>
-            <button
-              type="button"
-              className="mobile-menu-toggle"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-navigation"
-              aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-            >
-              {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-            </button>
-          </div>
-        </div>
-        {mobileOpen && (
-          <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">
-            {navigation.map((item) => (
-              <a key={item.href} href={item.href} onClick={() => setMobileOpen(false)}>
-                {item.label}
+          <nav
+            id="navigation"
+            className={menuOpen ? "navigation open" : "navigation"}
+            aria-label="Main navigation"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                setMenuOpen(false);
+                menuButton.current?.focus();
+              }
+            }}
+          >
+            {["Work", "Experience", "About", "Contact"].map((item) => (
+              <a
+                key={item}
+                href={`#${item.toLowerCase()}`}
+                onClick={() => setMenuOpen(false)}
+              >
+                {item}
               </a>
             ))}
+            <a href="/resume.pdf" target="_blank" rel="noreferrer">Résumé <Arrow /></a>
           </nav>
-        )}
+        </div>
       </header>
 
       <main id="main">
-        <section id="top" className="hero container">
+        <section className="container hero" id="top">
           <div className="hero-copy">
-            <Reveal>
-              <p className="eyebrow"><span className="eyebrow-line" /> ML ENGINEERING · DEEP LEARNING · VISION</p>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <h1>
-                Building ML systems.
-                <br />
-                <span className="hero-muted">From the inside out.</span>
-              </h1>
-            </Reveal>
-            <Reveal delay={0.15}>
-              <p className="hero-description">
-                I&apos;m Devansh, an M.S. Applied Machine Learning student at the University of Maryland.
-                I work across model development, deep learning, computer vision, and the
-                engineering that takes models beyond a notebook.
+            <p className="eyebrow">Machine learning · Software engineering</p>
+            <h1>
+              Machine learning,
+              <br />
+              <span>from the inside out</span>
+            </h1>
+            <p className="hero-description">
+              I’m Devansh, an Applied Machine Learning graduate student at
+              the University of Maryland. My work connects deep learning
+              experiments with the engineering needed to ship useful software.
+            </p>
+
+            <div className="hero-actions">
+              <a className="button primary" href="#work">
+                View selected work <Arrow />
+              </a>
+              <a className="button secondary" href={links.email}>
+                Get in touch <Arrow />
+              </a>
+            </div>
+
+            <p className="hero-meta">
+              College Park, MD <span>UMD · M.S. expected May 2028</span>
+            </p>
+          </div>
+
+          <NetworkDemo />
+        </section>
+
+        <div className="container introduction-strip">
+          <span>Built core workflows for the first beta at Robin Home AI</span>
+          <span>Currently focused on deep learning & computer vision</span>
+        </div>
+
+        <section className="container section" id="work">
+          <div className="section-heading">
+            <p className="section-label">01 / Selected work</p>
+            <div>
+              <h2>From experiments to systems</h2>
+              <p>
+                Explore the problem, approach and implementation behind each project.
               </p>
-              <div className="hero-meta">
-                <MapPin size={15} /> College Park, Maryland <span className="meta-separator">/</span> UMD · May 2028
-              </div>
-            </Reveal>
-            <Reveal delay={0.21}>
-              <div className="hero-actions">
-                <a href="#work" className="button button-primary">View selected work <ArrowUpRight size={17} /></a>
-                <a href={LINKS.resume} target="_blank" rel="noopener noreferrer" className="button button-outline">
-                  <Download size={16} /> Resume
-                </a>
-              </div>
-            </Reveal>
-            <Reveal delay={0.25}><SocialLinks /></Reveal>
+            </div>
           </div>
-          <Reveal className="hero-visual" delay={0.18}><NeuralFigure /></Reveal>
-          <a className="scroll-hint" href="#highlights">SCROLL TO EXPLORE <ArrowDown size={14} /></a>
-        </section>
 
-        <section id="highlights" className="highlights container" aria-label="Selected engineering highlights">
-          {[
-            { number: "91.05%", label: "CIFAR-10 test accuracy", context: "CNN experiment" },
-            { number: "<100 ms", label: "Key workflow latency", context: "Robin Home AI" },
-            { number: "1M+", label: "Product downloads later reached", context: "Robin Home AI" },
-            { number: "2.24e-8", label: "Maximum gradient deviation", context: "Manual backprop vs autograd" },
-          ].map((metric, index) => (
-            <Reveal key={metric.label} className="highlight" delay={index * 0.05}>
-              <strong>{metric.number}</strong>
-              <span>{metric.label}</span>
-              <small>{metric.context}</small>
-            </Reveal>
-          ))}
-        </section>
-
-        <section id="work" className="work-section container section-space">
-          <SectionHeader
-            index="01"
-            label="SELECTED WORK"
-            title="Projects with a point of view."
-            subtitle="A few focused projects where the model, the implementation, and the evaluation matter."
-          />
-          <Reveal>
-            <motion.article
-              className="featured-project"
-              whileHover={reduceMotion ? undefined : { y: -3 }}
-              transition={{ duration: 0.2 }}
-            >
-              <div className="featured-copy">
-                <div className="project-kicker"><span>FEATURED PROJECT</span><span className="status status-active">ACTIVE</span></div>
-                <h3>DeepVisionLab</h3>
-                <p className="project-subtitle">Computer vision from first principles.</p>
-                <p className="project-description">
-                  Building and training neural networks while studying what makes them work:
-                  gradient flow, normalization, optimization, convolution, and architecture design.
-                  Moving from hand-built layers and CIFAR-10 CNN experiments toward residual networks.
-                </p>
-                <div className="tag-list">
-                  {['PyTorch', 'CNNs', 'CIFAR-10', 'Model evaluation'].map((tag) => <span key={tag}>{tag}</span>)}
-                </div>
-                <a
-                  className="project-text-link"
-                  href="https://github.com/devanshmayatra/neural-networks-zero-to-hero"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  View code and experiments <ArrowUpRight size={17} />
-                </a>
-              </div>
-              <VisionDiagram />
-            </motion.article>
-          </Reveal>
-
-          <div className="secondary-projects">
-            <Reveal>
-              <motion.article className="secondary-project" whileHover={reduceMotion ? undefined : { y: -3 }}>
-                <div className="project-kicker"><span>GENAI / RETRIEVAL SYSTEMS</span><span className="status">IN DEVELOPMENT</span></div>
-                <div className="mini-visual retrieval-visual" aria-hidden="true">
-                  <span>USCIS / DHS / UMD</span><div className="mini-line" /><strong>HYBRID RETRIEVAL</strong><div className="mini-line" /><span>CITED ANSWERS</span>
-                </div>
-                <h3>F-1 Compass</h3>
-                <p className="project-description">
-                  Evolving DocuMind into a source-grounded assistant for international students.
-                  Reusing hybrid retrieval, reranking, and source attribution to make official guidance easier to navigate.
-                </p>
-                <div className="tag-list"><span>Qdrant</span><span>RAG</span><span>Gemini</span><span>Python</span></div>
-                <a href="https://documind-v1.streamlit.app/" target="_blank" rel="noopener noreferrer" className="project-text-link">
-                  View DocuMind foundation <ArrowUpRight size={17} />
-                </a>
-              </motion.article>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <motion.article className="secondary-project" whileHover={reduceMotion ? undefined : { y: -3 }}>
-                <div className="project-kicker"><span>APPLIED ML / SYSTEMS</span><span className="status">BUILT</span></div>
-                <div className="mini-visual dispatch-visual" aria-hidden="true">
-                  <span>SPATIAL + TEMPORAL FEATURES</span><div className="dispatch-bars"><i/><i/><i/><i/><i/><i/><i/></div><span>LIGHTGBM → FASTAPI</span>
-                </div>
-                <h3>SmartDispatch AI</h3>
-                <p className="project-description">
-                  Predictive dispatch and pricing pipeline using temporal feature engineering,
-                  spatial clustering, and gradient-boosted models with API-based serving.
-                </p>
-                <div className="tag-list"><span>LightGBM</span><span>K-Means</span><span>FastAPI</span><span>Docker</span></div>
-                <span className="project-note">Training, features, and serving in one pipeline</span>
-              </motion.article>
-            </Reveal>
+          <div className="work-toolbar">
+          <div className="filters" role="group" aria-label="Filter projects">
+            {categories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={filter === category}
+                onClick={() => setFilter(category)}
+              >
+                {category}
+              </button>
+            ))}
           </div>
-        </section>
 
-        <section id="experience" className="experience-section container section-space">
-          <SectionHeader
-            index="02"
-            label="EXPERIENCE"
-            title="Engineering in practice."
-            subtitle="The software and systems background I bring to machine learning work."
-          />
-          <div className="experience-list">
-            {experience.map((job, index) => (
-              <Reveal key={job.company} delay={index * 0.05}>
-                <article className="experience-row">
-                  <div className="experience-left"><span>{job.time}</span><span className="timeline-point" /></div>
-                  <div className="experience-main">
-                    <span className="company-name">{job.company}</span>
-                    <h3>{job.role}</h3>
-                    <p>{job.description}</p>
-                    <div className="outcome-list">{job.outcomes.map((outcome) => <span key={outcome}>{outcome}</span>)}</div>
-                  </div>
-                </article>
-              </Reveal>
+          <p className="project-count mono" role="status">{visibleProjects.length} of {projects.length} projects</p>
+          </div>
+          <div className="projects">
+            {visibleProjects.map((project) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                index={projects.indexOf(project)}
+              />
             ))}
           </div>
         </section>
 
-        <section id="about" className="about-section container section-space">
-          <SectionHeader index="03" label="ABOUT & SKILLS" title="Curiosity, backed by implementation." />
-          <div className="about-grid">
-            <Reveal className="about-copy">
+        <section className="container section" id="experience">
+          <div className="section-heading">
+            <p className="section-label">02 / Experience</p>
+            <div>
+              <h2>Built with real constraints</h2>
               <p>
-                My background started in shipping production software: applications, APIs,
-                infrastructure, and data pipelines. That work led me deeper into machine
-                learning—first understanding models and their training dynamics, then building
-                systems around them.
+                Product decisions, working software and the people who use it.
               </p>
-              <p>
-                I&apos;m currently focused on deep learning and computer vision while continuing to
-                work on deployable ML systems. I care about reproducible experiments, clear
-                evaluations, and knowing why a model works—not only that it runs.
-              </p>
-              <a href={LINKS.github} target="_blank" rel="noopener noreferrer" className="project-text-link">More on GitHub <ArrowUpRight size={17} /></a>
-            </Reveal>
-            <Reveal delay={0.07}>
-              <div className="skill-table">
-                {skills.map((skill) => (
-                  <div className="skill-row" key={skill.category}>
-                    <h3>{skill.category}</h3>
-                    <p>{skill.technologies}</p>
-                  </div>
-                ))}
+            </div>
+          </div>
+
+          {experience.map((job) => (
+            <article className="experience-row" key={job.company}>
+              <div><h3>{job.company}</h3><p className="experience-dates mono">{job.dates}</p></div>
+              <div>
+                <h4>{job.title}</h4>
+                <p>{job.description}</p>
+                <span className="experience-detail">{job.detail}</span>
               </div>
-            </Reveal>
+            </article>
+          ))}
+        </section>
+
+        <section className="container section" id="about">
+          <div className="section-heading">
+            <p className="section-label">03 / About</p>
+            <div>
+              <h2>Understand it. Build it. Test it.</h2>
+            </div>
+          </div>
+
+          <div className="about-grid">
+            <div className="about-copy">
+              <p>
+                I started with application development: interfaces, APIs and
+                production workflows. That background now shapes how I approach
+                machine learning.
+              </p>
+              <p>
+                My current focus is deep learning and computer vision. I’m
+                interested in what happens inside a model, how to evaluate it
+                honestly, and how to turn an experiment into reliable software.
+              </p>
+              <ExternalLink href={links.github} className="project-link">
+                Follow the work on GitHub
+              </ExternalLink>
+            </div>
+
+            <dl className="skills">
+              <div>
+                <dt>Models & experiments</dt>
+                <dd>PyTorch, scikit-learn, NumPy, pandas, LightGBM, XGBoost</dd>
+              </div>
+              <div>
+                <dt>Systems & serving</dt>
+                <dd>FastAPI, PostgreSQL, Redis, Qdrant, Docker, AWS</dd>
+              </div>
+              <div>
+                <dt>Application engineering</dt>
+                <dd>Python, C++, Go, SQL, TypeScript, React, Next.js</dd>
+              </div>
+            </dl>
           </div>
         </section>
 
-        <section id="contact" className="contact-section container section-space">
-          <Reveal className="contact-panel">
-            <div className="section-index"><span>04</span><span>CONTACT</span></div>
-            <h2>Have an interesting problem?</h2>
-            <p>I'm always interested in good conversations about applied ML, deep learning, computer vision, and building real systems.</p>
-            <a className="button button-primary" href={LINKS.email}>Get in touch <ArrowUpRight size={17} /></a>
-          </Reveal>
+        <section className="container section contact" id="contact">
+          <p className="section-label">04 / Contact</p>
+          <h2>Let’s build useful ML systems</h2>
+          <p>
+            Let’s talk about ML engineering, computer vision, research
+            collaborations or software that needs to work beyond a demo.
+          </p>
+          <a className="contact-email" href={links.email}>
+            devanshm@umd.edu <Arrow />
+          </a>
+
+          <div className="contact-links">
+            <a href="/resume.pdf" target="_blank" rel="noreferrer">Read résumé <Arrow /></a>
+            <ExternalLink href={links.github}>GitHub</ExternalLink>
+            <ExternalLink href={links.linkedin}>LinkedIn</ExternalLink>
+          </div>
         </section>
       </main>
 
-      <footer className="footer container">
-        <div><strong>Devansh Mayatra</strong><span>From first principles to production.</span></div>
-        <SocialLinks footer />
-        <small>© 2026 Devansh Mayatra</small>
+      <footer className="container footer">
+        <span>Devansh Mayatra · Machine learning & software</span>
+        <a href="#top">Back to top ↑</a>
       </footer>
     </>
   );
