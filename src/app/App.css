@@ -787,46 +787,42 @@ summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 900px) and (min-width: 701px) { .navigation { gap: 16px; } }
 @media (max-width: 700px) { .network { height: auto; } }
 
-.experiment-summary {
+/* The two bars share the same zero-to-100% scale. */
+.detection-note {
   min-width: 0;
-  padding: clamp(20px, 4vw, 44px);
-  background: var(--surface);
-  border-left: 2px solid var(--accent);
+  background: #f3df9a;
+  color: #242018;
+  padding: clamp(20px, 4vw, 48px);
 }
-
-.experiment-summary > p {
-  color: var(--accent);
-  font-size: 12px;
+.detection-note > .mono { font-size: 12px; }
+.detection-note h2 {
+  font-size: clamp(38px, 5vw, 70px);
+  line-height: .98;
+  letter-spacing: -.055em;
+  margin-block: 20px;
+  max-width: 9ch;
 }
-
-.experiment-summary h2 {
-  margin-block: 12px 24px;
-  font-size: clamp(22px, 3vw, 32px);
-  line-height: 1.2;
-}
-
-.experiment-summary dl > div {
-  border-top: 1px solid var(--line);
-  padding-block: 12px;
-}
-
-.experiment-summary dt {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.experiment-summary dd {
+.detection-note dl { margin-block: 24px; }
+.detection-note dl > div + div { margin-top: 12px; }
+.detection-note dt { font-size: 13px; }
+.detection-note dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7ch;
+  align-items: center;
+  gap: 12px;
   margin: 4px 0 0;
-  font-size: 14px;
-  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
 }
-
-.experiment-summary .gradient-result {
-  color: var(--accent);
-  font-size: clamp(32px, 5vw, 56px);
-  line-height: 1.2;
-}
-
+.score-bar { display: block; height: 12px; background: #30291d; }
+.score-bar.full { width: 64.18%; }
+.score-bar.tiled { width: 44.70%; background: #775121; }
+.detection-note details { border-top: 1px solid #8c7543; padding-top: 12px; }
+.detection-note summary { cursor: pointer; }
+.detection-note summary:focus-visible { outline-color: #242018; }
+.detection-note details p { margin-top: 12px; font-size: 14px; }
+.voc-note { border-block-start: 1px solid var(--line); padding-block: 20px; }
+.voc-note p { color: var(--muted); max-width: 72ch; margin-top: 8px; }
+.voc-note strong { color: inherit; font-weight: 600; }
 .experiment-demo {
   margin-block-start: 24px;
 }

@@ -367,12 +367,10 @@ export default function App() {
           <div className="hero-copy">
             <p className="eyebrow">Machine learning · Software engineering</p>
             <h1>
-              How I check what a model learns
+              Devansh Mayatra
             </h1>
             <p className="hero-description">
-              I’m Devansh, an Applied Machine Learning graduate student at
-              the University of Maryland. My work connects deep learning
-              experiments with the engineering needed to ship useful software.
+              I study applied machine learning at the University of Maryland and build computer vision models, from custom PyTorch layers to object detectors.
             </p>
 
             <div className="hero-actions">
@@ -389,26 +387,26 @@ export default function App() {
             </p>
           </div>
 
-          <section className="experiment-summary" aria-labelledby="experiment-heading">
-            <p className="mono">Selected experiment</p>
-            <h2 id="experiment-heading">Deep Learning Lab / MiniNN</h2>
-            <dl>
+          <article className="detection-note" aria-labelledby="detection-title">
+            <p className="mono">Global Wheat Detection · Nov 2026</p>
+            <h2 id="detection-title">The whole image won</h2>
+            <p>On my local split, Faster R-CNN scored higher on full images than on 640px tiles.</p>
+            <dl aria-label="Local scores at confidence 0.70">
               <div>
-                <dt>Maximum absolute gradient error</dt>
-                <dd className="gradient-result mono">2.24 × 10⁻⁸</dd>
-                <dd>26 manually derived Makemore gradients checked against PyTorch autograd</dd>
+                <dt>Full image</dt>
+                <dd><span aria-hidden="true" className="score-bar full" /><strong>64.18%</strong></dd>
               </div>
               <div>
-                <dt>Scratch-trained residual CNN</dt>
-                <dd><strong>78.42%</strong> CIFAR-10 validation accuracy</dd>
-              </div>
-              <div>
-                <dt>Fine-tuned ImageNet-pretrained ResNet-18</dt>
-                <dd><strong>91.05%</strong> CIFAR-10 held-out test accuracy</dd>
+                <dt>640px tiles</dt>
+                <dd><span aria-hidden="true" className="score-bar tiled" /><strong>44.70%</strong></dd>
               </div>
             </dl>
-            <ExternalLink href={projects[0].href} className="project-link">View experiment code</ExternalLink>
-          </section>
+            <details>
+              <summary>Evaluation setup and what changed</summary>
+              <p>Both scores use a 0.70 confidence cutoff and an 80/20 image-level split (seed 42). The model was a COCO-initialized TorchVision Faster R-CNN ResNet-50 FPN v2 at epoch 4.</p>
+              <p>Filtering predictions near internal tile edges helped, but the best filtered tiled score was 49.86% at a 0.80 cutoff. The full-image submission scored 0.6228 public and 0.5560 private on Kaggle.</p>
+            </details>
+          </article>
         </section>
 
         <div className="container introduction-strip">
@@ -426,6 +424,11 @@ export default function App() {
               </p>
             </div>
           </div>
+
+          <article className="voc-note">
+            <h3>Object detection on PASCAL VOC</h3>
+            <p>On 4,952 VOC2007 test images, a custom MiniNN detector with a 12-block FPN reached <strong>19.19% VOC07 mAP@0.50</strong>. A COCO-initialized TorchVision ResNet-50 FPN v2 reached <strong>70.18%</strong> on the same metric. The two runs differ in architecture and initialization.</p>
+          </article>
 
           <div className="work-toolbar">
           <div className="filters" role="group" aria-label="Filter projects">
