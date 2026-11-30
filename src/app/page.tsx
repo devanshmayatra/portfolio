@@ -367,9 +367,7 @@ export default function App() {
           <div className="hero-copy">
             <p className="eyebrow">Machine learning · Software engineering</p>
             <h1>
-              Machine learning,
-              <br />
-              <span>from the inside out</span>
+              How I check what a model learns
             </h1>
             <p className="hero-description">
               I’m Devansh, an Applied Machine Learning graduate student at
@@ -391,7 +389,26 @@ export default function App() {
             </p>
           </div>
 
-          <NetworkDemo />
+          <section className="experiment-summary" aria-labelledby="experiment-heading">
+            <p className="mono">Selected experiment</p>
+            <h2 id="experiment-heading">Deep Learning Lab / MiniNN</h2>
+            <dl>
+              <div>
+                <dt>Maximum absolute gradient error</dt>
+                <dd className="gradient-result mono">2.24 × 10⁻⁸</dd>
+                <dd>26 manually derived Makemore gradients checked against PyTorch autograd</dd>
+              </div>
+              <div>
+                <dt>Scratch-trained residual CNN</dt>
+                <dd><strong>78.42%</strong> CIFAR-10 validation accuracy</dd>
+              </div>
+              <div>
+                <dt>Fine-tuned ImageNet-pretrained ResNet-18</dt>
+                <dd><strong>91.05%</strong> CIFAR-10 held-out test accuracy</dd>
+              </div>
+            </dl>
+            <ExternalLink href={projects[0].href} className="project-link">View experiment code</ExternalLink>
+          </section>
         </section>
 
         <div className="container introduction-strip">
@@ -436,6 +453,11 @@ export default function App() {
             ))}
           </div>
         </section>
+
+        <details className="container experiment-demo">
+          <summary>Try an illustrative neural network</summary>
+          <NetworkDemo />
+        </details>
 
         <section className="container section" id="experience">
           <div className="section-heading">
